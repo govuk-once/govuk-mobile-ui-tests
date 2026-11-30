@@ -1,0 +1,15 @@
+# Onboarding journey for the accessibility checks (run-accessibility.sh).
+#
+# Each line runs one flow, then saves the screen the app is left on:
+#   <flow to run, from the repo root> | <name of the screen it leads to>
+#
+# The flows are the same ones the end-to-end tests use, so the journey follows
+# the app as the tests do. Screens the app skips for this account (e.g. terms
+# already accepted) show as "same as the previous screen" in the report.
+
+accessibility/steps/launch-fresh.yaml            | Welcome
+flows/auth/sign-in.yaml                          | First screen after sign-in
+flows/onboarding/accept-terms.yaml               | After terms and conditions
+flows/onboarding/accept-statistics-sharing.yaml  | Select topics
+flows/topics/select-initial-topics.yaml          | Allow notifications
+flows/onboarding/skip-notifications.yaml         | Your topics (home)

@@ -3,4 +3,5 @@
 test-output/
 .idea/
 api-tests/target/
+__pycache__/
 *.iml

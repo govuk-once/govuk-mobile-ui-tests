@@ -19,8 +19,13 @@ Automated end-to-end tests for the GOV.UK mobile app using [Maestro](https://mae
 │   │   └── iOS/
 │   └── e2e/                        End-to-end flows combining API + UI
 │
+├── accessibility/                  Accessibility checks (see run-accessibility.sh)
+│   ├── journeys/                   Screens to check: existing flows in order
+│   └── steps/                      Extra steps the journeys need
+│
 ├── scripts/                        Helper scripts for test automation
-│   └── generate-totp.js            TOTP code generator (unused — see run-tests.sh)
+│   ├── generate-totp.js            TOTP code generator (unused — see run-tests.sh)
+│   └── a11y-audit.py               WCAG checks and report for run-accessibility.sh
 │
 ├── api-tests/                      Maven/Java API tests (schema validation)
 │   └── src/
@@ -30,6 +35,7 @@ Automated end-to-end tests for the GOV.UK mobile app using [Maestro](https://mae
 ├── .github/workflows/              CI pipelines (smoke + regression)
 ├── config.yaml                     Maestro workspace config
 ├── run-tests.sh                    Test runner (loads .env + generates TOTP code)
+├── run-accessibility.sh            Accessibility checks (WCAG 2.2) on the same flows
 ├── run-e2e.sh                      Full e2e pipeline script (API + UI)
 └── .env.example                    Environment variable template
 ```
@@ -155,6 +161,39 @@ The `run-e2e.sh` script validates topics against the API schema, then runs the M
 This runs in two steps:
 1. **API schema validation** — Maven tests fetch topics from the backend and export the expected list
 2. **Maestro UI verification** — a Maestro flow asserts the app displays the same topics
+
+### Accessibility Checks
+
+`run-accessibility.sh` checks the app against WCAG 2.2 using the existing flows; no test flows change.
+
+```shell
+# Screen checks: walk the onboarding journey and check each screen
+./run-accessibility.sh
+
+# The same with accessibility settings on (put back afterwards)
+./run-accessibility.sh --large-text
+./run-accessibility.sh --dark --contrast
+
+# Run existing tests with a setting on, e.g. to see if journeys still work with the largest text
+./run-accessibility.sh --large-text flows/onboarding-select-topics.yaml
+```
+
+**Screen checks** run each line of a journey file (`accessibility/journeys/onboarding.txt`: an existing flow, then the screen it leads to). After each flow, they save a screenshot and the screen's accessibility tree (`maestro hierarchy`). `scripts/a11y-audit.py` then checks these:
+
+| Check | WCAG 2.2 |
+|-------|----------|
+| The screen has content a screen reader can read | 1.3.1, 4.1.2 |
+| Every tap target has an accessible name | 4.1.2 |
+| Tap targets are at least 24×24 (or well spaced); inline links are exempt | 2.5.8 (AA) |
+| Tap targets under 44×44 pt / 48×48 dp (advice only) | 2.5.5 (AAA), platform guidance |
+| Tap targets with the same name | 2.4.4, 2.4.6 |
+| Tap targets hidden under another, e.g. a list under sticky buttons | 2.4.11 (AA) |
+| Text inside a button stays inside it (useful with `--large-text`) | 1.4.4 (AA) |
+| Android: the accessible name includes the visible text | 2.5.3 |
+
+The report is `test-output/accessibility/report.html`: a screenshot of each screen with problems outlined, and a list of what still needs manual testing (contrast, headings, reading order with VoiceOver / TalkBack, etc.). `accessibility.xml` is the same as JUnit. The script exits 1 on errors; set `A11Y_FAIL_ON=warning` to fail on warnings too, or `none` to only report.
+
+Limits: on iOS, Maestro doesn't report element roles (button, heading, image), so tap targets are found from links and from the text the flows tap on. Only what's on screen is checked, not further down a scrolling list. Sign-in pages (One Login, web) aren't checked. To check other screens, add a journey file under `accessibility/journeys/` and pass it: `./run-accessibility.sh accessibility/journeys/<name>.txt`.
 
 ## Tagging Convention
 
