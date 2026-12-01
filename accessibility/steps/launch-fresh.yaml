@@ -1,0 +1,15 @@
+appId: uk.gov.govuk.dev
+---
+
+# Start the app as a new user and wait for the welcome screen, so the
+# accessibility checks see it before sign-in.
+- launchApp:
+      clearState: true
+
+- extendedWaitUntil:
+      visible: "Accept and continue|Sorry, the app is unavailable"
+      timeout: 120000
+
+- runFlow: ../../flows/auth/relaunch-if-unavailable.yaml
+
+- assertVisible: "Accept and continue"
