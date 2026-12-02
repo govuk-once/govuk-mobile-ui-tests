@@ -12,6 +12,11 @@ on:
   schedule:
   - cron: "0 6 * * *"
   workflow_dispatch:
+    inputs:
+      large_text:
+        description: "Also run the accessibility checks with the largest text size"
+        type: boolean
+        default: false
 
 env:
   MAESTRO_VERSION: 2.10.0
@@ -133,6 +138,33 @@ jobs:
         ~/.maestro/bin/maestro test --device emulator-5554 flows/setup/android-chrome-first-run.yaml || true
         ./run-tests.sh --device emulator-5554 --include-tags="$TEST_TAGS" flows/
 
+    # Accessibility checks (run-accessibility.sh). Report only: continue-on-error
+    # keeps the build green when they find problems. Each run empties
+    # test-output/accessibility, so its report is moved to its own folder.
+    - name: Accessibility checks (default settings)
+      if: success() || failure()
+      continue-on-error: true
+      env:
+        A11Y_FAIL_ON: none
+        A11Y_SETTLE: 5
+      run: |
+        status=0
+        bash ./run-accessibility.sh --device emulator-5554 || status=$?
+        mv test-output/accessibility test-output/accessibility-default || true
+        exit $status
+
+    - name: Accessibility checks (largest text)
+      if: (success() || failure()) && inputs.large_text
+      continue-on-error: true
+      env:
+        A11Y_FAIL_ON: none
+        A11Y_SETTLE: 5
+      run: |
+        status=0
+        bash ./run-accessibility.sh --device emulator-5554 --large-text || status=$?
+        mv test-output/accessibility test-output/accessibility-large-text || true
+        exit $status
+
     - name: Upload report
       if: always()
       uses: actions/upload-artifact@65462800fd760344b1a7b4382951275a0abb4808 # pin@v4.3.3
@@ -215,6 +247,31 @@ jobs:
 
     - name: Run regression tests
       run: ./run-tests.sh --device "$UDID" --include-tags="$TEST_TAGS" flows/
+
+    # Accessibility checks (run-accessibility.sh). Report only: continue-on-error
+    # keeps the build green when they find problems. Each run empties
+    # test-output/accessibility, so its report is moved to its own folder.
+    - name: Accessibility checks (default settings)
+      if: success() || failure()
+      continue-on-error: true
+      env:
+        A11Y_FAIL_ON: none
+      run: |
+        status=0
+        bash ./run-accessibility.sh --device "$UDID" || status=$?
+        mv test-output/accessibility test-output/accessibility-default || true
+        exit $status
+
+    - name: Accessibility checks (largest text)
+      if: (success() || failure()) && inputs.large_text
+      continue-on-error: true
+      env:
+        A11Y_FAIL_ON: none
+      run: |
+        status=0
+        bash ./run-accessibility.sh --device "$UDID" --large-text || status=$?
+        mv test-output/accessibility test-output/accessibility-large-text || true
+        exit $status
 
     - name: Upload report
       if: always()
