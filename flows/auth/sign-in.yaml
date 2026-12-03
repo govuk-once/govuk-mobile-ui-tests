@@ -114,7 +114,15 @@ appId: uk.gov.govuk.dev
                                 when:
                                       visible: "Save Password\\?"
                                 commands:
-                                    - tapOn: "Not Now"
+                                    - repeat:
+                                            while:
+                                                  visible: "Save Password\\?"
+                                            times: 3
+                                            commands:
+                                                - tapOn:
+                                                        text: "Not Now"
+                                                        waitToSettleTimeoutMs: 10000
+                                                        retryTapIfNoChange: true
 
             - extendedWaitUntil:
                     visible: "Enter the 6 digit security code shown in your authenticator app"
