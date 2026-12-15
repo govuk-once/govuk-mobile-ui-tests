@@ -1,0 +1,46 @@
+appId: uk.gov.govuk.dev
+---
+# The app opens the Driver and vehicles account pages in Chrome. Chrome on the
+# emulator does not expose the page content to Maestro (only an empty
+# "Web View"), but its address bar can be read. So check the pages by their
+# address, and open the Start now link the same way the button does.
+
+# Chrome may show a notifications prompt on first use — dismiss it
+- tapOn:
+      text: "No thanks"
+      optional: true
+      waitToSettleTimeoutMs: 5000
+
+# Driver and vehicles account start page ("Add your Driver and vehicles
+# account to the GOV.UK app")
+- extendedWaitUntil:
+      visible:
+          id: "com.android.chrome:id/url_bar"
+          text: ".*dvla\\.gov\\.uk/govuk-app/before-you-start.*"
+      timeout: 60000
+
+# Start now is a link to /govuk-app/create-token, which redirects to the stub
+- tapOn:
+      id: "com.android.chrome:id/url_bar"
+
+# The keyboard may show its one-off "Try out your stylus" tutorial, which takes
+# the typed text. Close it and focus the address bar again.
+- runFlow:
+      when:
+          visible: "Try out your stylus"
+      commands:
+        - tapOn: "Cancel"
+        - tapOn:
+              id: "com.android.chrome:id/url_bar"
+
+- eraseText
+- inputText: "https://customer-account-external-ui-ext.dvla.gov.uk/govuk-app/create-token?locale=en"
+- pressKey: Enter
+
+# One Login stub sign-in page
+- extendedWaitUntil:
+      visible:
+          id: "com.android.chrome:id/url_bar"
+          # stubgeneric or stubidentity, depending on the redirect
+          text: ".*dvla\\.gov\\.uk/govuk-app/auth/stub[a-z]*\\?service=OneLogin.*"
+      timeout: 60000

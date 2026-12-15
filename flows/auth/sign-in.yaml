@@ -14,6 +14,11 @@ appId: uk.gov.govuk.dev
         when:
               platform: Android
         commands:
+            # Chrome's first-run welcome screen on a fresh emulator
+            - tapOn:
+                    text: "Stay signed out"
+                    optional: true
+                    waitToSettleTimeoutMs: 5000
             - tapOn:
                     text: "Advanced"
                     optional: true
