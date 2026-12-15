@@ -1,0 +1,28 @@
+appId: uk.gov.govuk.dev
+---
+# Driver and vehicles account web page, opened in the browser
+- extendedWaitUntil:
+      visible: "Add your Driver and vehicles account to the GOV.UK app"
+      timeout: 60000
+
+# The cookie banner can cover the page, so close it if it is showing
+- tapOn:
+      text: "Reject analytics cookies"
+      optional: true
+
+- scrollUntilVisible:
+      element:
+          text: "Start now"
+      centerElement: true
+- tapOn:
+      text: "Start now"
+      waitToSettleTimeoutMs: 10000
+
+# One Login stub sign-in page
+- extendedWaitUntil:
+      visible: "One Login Stub"
+      timeout: 60000
+- assertVisible: "One Login Stub"
+- assertVisible: "DVLA Identity Stub"
+- assertVisible: "Customer ID"
+- assertVisible: "Linking ID"

@@ -1,0 +1,14 @@
+appId: uk.gov.govuk.dev
+---
+# From the Driver and vehicles account start page, press Start now and check
+# the One Login stub page is showing (before any details are filled in).
+
+- runFlow:
+      when:
+          platform: iOS
+      file: iOS/dvla-start-to-one-login-stub-ios.yaml
+
+- runFlow:
+      when:
+          platform: Android
+      file: Android/dvla-start-to-one-login-stub-android.yaml
