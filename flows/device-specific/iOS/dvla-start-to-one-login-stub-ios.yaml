@@ -1,27 +1,39 @@
 appId: uk.gov.govuk.dev
 ---
-# Driver and vehicles account web page, opened in the browser
+# Driver and vehicles account web page, opened in the browser. On a new
+# simulator Safari first shows a one-off tip that covers the page heading.
 - extendedWaitUntil:
-      visible: "Add your Driver and vehicles account to the GOV.UK app"
-      timeout: 60000
+        visible: "Add your Driver and vehicles account to the GOV.UK app|View Bookmarks, Share Menu, and Open Tabs|Reject analytics cookies"
+        timeout: 60000
+
+# Close Safari's tip if it is showing
+- runFlow:
+        when:
+              visible: "View Bookmarks, Share Menu, and Open Tabs"
+        commands:
+            - tapOn: "Close"
 
 # The cookie banner can cover the page, so close it if it is showing
 - tapOn:
-      text: "Reject analytics cookies"
-      optional: true
+        text: "Reject analytics cookies"
+        optional: true
+
+- extendedWaitUntil:
+        visible: "Add your Driver and vehicles account to the GOV.UK app"
+        timeout: 20000
 
 - scrollUntilVisible:
-      element:
-          text: "Start now"
-      centerElement: true
+        element:
+              text: "Start now"
+        centerElement: true
 - tapOn:
-      text: "Start now"
-      waitToSettleTimeoutMs: 10000
+        text: "Start now"
+        waitToSettleTimeoutMs: 10000
 
 # One Login stub sign-in page
 - extendedWaitUntil:
-      visible: "One Login Stub"
-      timeout: 60000
+        visible: "One Login Stub"
+        timeout: 60000
 - assertVisible: "One Login Stub"
 - assertVisible: "DVLA Identity Stub"
 - assertVisible: "Customer ID"
