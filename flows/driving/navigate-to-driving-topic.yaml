@@ -1,0 +1,19 @@
+appId: uk.gov.govuk.dev
+---
+# From the home screen (after onboarding with topics skipped), open All topics
+# and navigate to the Driving and transport topic page.
+
+- scrollUntilVisible:
+      element:
+          text: "All topics"
+      direction: UP
+      centerElement: true
+- tapOn:
+      text: "All topics"
+      waitToSettleTimeoutMs: 5000
+
+- scrollUntilVisible:
+      element:
+          text: "Driving and transport"
+      centerElement: true
+- tapOn: "Driving and transport"

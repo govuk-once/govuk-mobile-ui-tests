@@ -1,0 +1,26 @@
+appId: uk.gov.govuk.dev
+---
+# iOS: on the One Login stub page in Safari, enter the Customer ID and
+# complete the DVLA account link. Requires DVLA_CUSTOMER_ID env var.
+
+- tapOn:
+      text: "Customer ID"
+      waitToSettleTimeoutMs: 5000
+- inputText: ${DVLA_CUSTOMER_ID}
+
+- scrollUntilVisible:
+      element:
+          text: "Login"
+      centerElement: true
+- tapOn:
+      text: "Login"
+      waitToSettleTimeoutMs: 10000
+
+# The stub redirects back to the app via a universal link. Safari shows an
+# "Open" prompt to confirm navigation to the GOV.UK app.
+- extendedWaitUntil:
+      visible: "Open"
+      timeout: 30000
+- tapOn:
+      text: "Open"
+      waitToSettleTimeoutMs: 10000

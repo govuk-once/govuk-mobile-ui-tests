@@ -1,0 +1,34 @@
+appId: uk.gov.govuk.dev
+---
+# Android: on the One Login stub page in Chrome, enter the Customer ID and
+# complete the DVLA account link. Chrome on the emulator exposes only the
+# address bar, so we construct the stub login URL with the customer ID and
+# navigate to it directly. Requires DVLA_CUSTOMER_ID env var.
+#
+# The stub page at /govuk-app/auth/stub* has a form with Customer ID and
+# Linking ID fields. We submit by navigating to the login endpoint.
+
+- tapOn:
+      id: "com.android.chrome:id/url_bar"
+
+- runFlow:
+      when:
+          visible: "Try out your stylus"
+      commands:
+        - tapOn: "Cancel"
+        - tapOn:
+              id: "com.android.chrome:id/url_bar"
+
+- eraseText
+- inputText: "https://customer-account-external-ui-ext.dvla.gov.uk/govuk-app/auth/stub/login?customerId=${DVLA_CUSTOMER_ID}&service=OneLogin"
+- pressKey: Enter
+
+# The stub redirects back to the app via an app link. Chrome may show an
+# "Open in app" prompt or redirect automatically.
+- extendedWaitUntil:
+      visible: "Open|Driver and vehicles account added"
+      timeout: 30000
+- tapOn:
+      text: "Open"
+      optional: true
+      waitToSettleTimeoutMs: 10000

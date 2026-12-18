@@ -1,0 +1,46 @@
+appId: uk.gov.govuk.dev
+---
+# Unlink the DVLA account via Settings. Assumes the user is signed in and has
+# a linked account.
+
+# Navigate to the Settings tab
+- tapOn:
+      text: "Settings"
+      waitToSettleTimeoutMs: 5000
+
+- scrollUntilVisible:
+      element:
+          text: "Your accounts"
+      centerElement: true
+- tapOn:
+      text: "Your accounts"
+      waitToSettleTimeoutMs: 5000
+
+- tapOn:
+      text: "Edit"
+      waitToSettleTimeoutMs: 3000
+
+# Tap the red minus icon to initiate removal. The accessibility label for the
+# delete control may vary by platform.
+- runFlow:
+      when:
+          platform: iOS
+      commands:
+          - tapOn:
+                id: ".*delete.*|.*remove.*"
+                waitToSettleTimeoutMs: 3000
+
+- runFlow:
+      when:
+          platform: Android
+      commands:
+          - tapOn:
+                id: ".*delete.*|.*remove.*"
+                waitToSettleTimeoutMs: 3000
+
+- tapOn:
+      text: "Remove account"
+      waitToSettleTimeoutMs: 5000
+
+# Confirm the account list is now empty
+- assertVisible: ".*Accounts you add to the app will appear here.*"
