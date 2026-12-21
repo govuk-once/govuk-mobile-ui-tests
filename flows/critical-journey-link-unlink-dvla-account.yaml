@@ -9,14 +9,18 @@ tags:
 ---
 
 # Android: Chrome keeps the Driver and vehicles account sign-in from earlier
-# runs, which skips the One Login stub. Start Chrome fresh so the stub shows.
+# runs, which skips the One Login stub. Start Chrome fresh so the stub shows,
+# then get past Chrome's welcome screens again so later tests are not blocked.
 - runFlow:
         when:
               platform: Android
         commands:
             - clearState: com.android.chrome
+            - runFlow: setup/android-chrome-first-run.yaml
 
+# Name the app: the Chrome setup above switches the target app to Chrome
 - launchApp:
+        appId: uk.gov.govuk.dev
         clearState: true
 
 - runFlow: auth/sign-in.yaml
