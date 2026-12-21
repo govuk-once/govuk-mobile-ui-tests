@@ -1,0 +1,34 @@
+appId: uk.gov.govuk.dev
+---
+# The driver and vehicles account stays linked to the One Login account between
+# runs, and a linked account hides the "Add driver and vehicles account" card.
+# Remove it from Settings > Your accounts if it is there, then go back Home.
+# Unlike iOS there is no Edit button: each account has its own Remove button.
+
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Your accounts"
+    centerElement: true
+- tapOn: "Your accounts"
+
+# Linked account, or the message shown when there are none
+- extendedWaitUntil:
+    visible: "Remove driver and vehicles account|Accounts you add to the app will appear here"
+    timeout: 30000
+
+- runFlow:
+    when:
+      visible: "Remove driver and vehicles account"
+    commands:
+    - tapOn: "Remove driver and vehicles account"
+    - extendedWaitUntil:
+        visible: "Remove driver and vehicles account\\?"
+        timeout: 10000
+    - tapOn: "Remove account"
+    - extendedWaitUntil:
+        visible: "Accounts you add to the app will appear here"
+        timeout: 30000
+
+- pressKey: Back
+- tapOn: "Home"

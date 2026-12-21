@@ -30,11 +30,38 @@ appId: uk.gov.govuk.dev
         text: "Start now"
         waitToSettleTimeoutMs: 10000
 
-# One Login stub sign-in page
+# If Safari is still signed in to the driver and vehicles account from an
+# earlier run, it skips the stub and goes straight back to the app.
 - extendedWaitUntil:
-        visible: "One Login Stub"
+        visible: "One Login Stub|Open in “GOV.UK”\\?"
         timeout: 60000
-- assertVisible: "One Login Stub"
-- assertVisible: "DVLA Identity Stub"
-- assertVisible: "Customer ID"
-- assertVisible: "Linking ID"
+
+# One Login stub sign-in page: sign in as the test customer. The second
+# "Customer ID" element is the text box (the first is its label).
+- runFlow:
+        when:
+              visible: "One Login Stub"
+        commands:
+            - assertVisible: "DVLA Identity Stub"
+            - assertVisible: "Customer ID"
+            - assertVisible: "Linking ID"
+            - tapOn:
+                    text: "Customer ID"
+                    index: 1
+            - inputText: "1d5e097b-e604-47b3-9f10-ba6011d766ae"
+            - tapOn:
+                    text: "Done"
+                    optional: true
+            - scrollUntilVisible:
+                    element:
+                          text: "Login"
+                    centerElement: true
+            - tapOn: "Login"
+
+# Safari asks before going back to the app
+- extendedWaitUntil:
+        visible: "Open in “GOV.UK”\\?|Driver and vehicles account added"
+        timeout: 60000
+- tapOn:
+        text: "Open"
+        optional: true
