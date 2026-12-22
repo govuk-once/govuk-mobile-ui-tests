@@ -1,0 +1,23 @@
+appId: uk.gov.govuk.dev
+---
+# From the Driving and transport topic: tap the "Add driver and vehicles
+# account" card, continue to the Driver and vehicles account web pages and the
+# One Login stub (on iOS it also signs in to the stub).
+
+- extendedWaitUntil:
+    visible: ".*Add driver and vehicles account.*"
+    timeout: 30000
+- assertVisible: ".*Add driver and vehicles account.*"
+# Android's screen reader label spells MOT as "M.O.T."
+- assertVisible: ".*Your tax, (MOT|M\\.O\\.T\\.), licence details.*"
+- tapOn: ".*Add driver and vehicles account.*"
+
+# In-app screen before the browser opens
+- extendedWaitUntil:
+    visible: "Add your driver and vehicles account"
+    timeout: 20000
+- tapOn: "Continue"
+
+# Driver and vehicles account web page, then Start now, then the One Login
+# stub page. Android checks these pages differently, see the subflow.
+- runFlow: ../device-specific/dvla-start-to-one-login-stub.yaml

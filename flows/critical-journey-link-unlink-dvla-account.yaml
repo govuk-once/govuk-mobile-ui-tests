@@ -1,15 +1,27 @@
 appId: uk.gov.govuk.dev
 
 # Critical journey: a signed-in user starts linking their driver and vehicles
-# (DVLA) account from the Driving and transport topic, and reaches the
-# One Login stub sign-in page.
+# (DVLA) account from the Driving and transport topic, signs in to the
+# One Login stub as the test customer and checks the licence type in the app.
 
 tags:
-  - end-to-end
+    - end-to-end
 ---
 
+# Android: Chrome keeps the Driver and vehicles account sign-in from earlier
+# runs, which skips the One Login stub. Start Chrome fresh so the stub shows,
+# then get past Chrome's welcome screens again so later tests are not blocked.
+- runFlow:
+        when:
+              platform: Android
+        commands:
+            - clearState: com.android.chrome
+            - runFlow: setup/android-chrome-first-run.yaml
+
+# Name the app: the Chrome setup above switches the target app to Chrome
 - launchApp:
-      clearState: true
+        appId: uk.gov.govuk.dev
+        clearState: true
 
 - runFlow: auth/sign-in.yaml
 - runFlow: onboarding/accept-terms.yaml
@@ -17,20 +29,31 @@ tags:
 - runFlow: topics/skip-initial-topics-selection.yaml
 - runFlow: onboarding/skip-notifications.yaml
 
+# A driver and vehicles account linked by an earlier run hides the "Add" card,
+# so remove it first
+- runFlow:
+        when:
+              platform: iOS
+        file: settings/remove-dvla-account-ios.yaml
+- runFlow:
+        when:
+              platform: Android
+        file: settings/remove-dvla-account-android.yaml
+
 # Topics were skipped, so open the page that lists every topic
 - scrollUntilVisible:
-      element:
-          text: "All topics"
-      direction: UP
-      centerElement: true
+        element:
+              text: "All topics"
+        direction: UP
+        centerElement: true
 - tapOn:
-      text: "All topics"
-      waitToSettleTimeoutMs: 5000
+        text: "All topics"
+        waitToSettleTimeoutMs: 5000
 
 - scrollUntilVisible:
-      element:
-          text: "Driving and transport"
-      centerElement: true
+        element:
+              text: "Driving and transport"
+        centerElement: true
 - tapOn: "Driving and transport"
 
 # "Add driver and vehicles account" card at the top of the topic, subtitle
@@ -40,30 +63,65 @@ tags:
 # After a fresh sign-in the DVLA status API can lag behind, showing the
 # "not working" error card. If that happens, go back and retry.
 - extendedWaitUntil:
-      visible: ".*Add driver and vehicles account.*|.*account information is not working.*"
-      timeout: 30000
+        visible: ".*Add driver and vehicles account.*|.*account information is not working.*"
+        timeout: 30000
 - repeat:
-      while:
-          visible: ".*account information is not working.*"
-      times: 3
-      commands:
-          - pressKey: Back
-          - waitForAnimationToEnd:
-                timeout: 3000
-          - tapOn: "Driving and transport"
-          - extendedWaitUntil:
-                visible: ".*Add driver and vehicles account.*|.*account information is not working.*"
-                timeout: 30000
-- assertVisible: ".*Add driver and vehicles account.*"
-- assertVisible: ".*Your tax, (MOT|M\\.O\\.T\\.), licence details.*"
-- tapOn: ".*Add driver and vehicles account.*"
+        while:
+              visible: ".*account information is not working.*"
+        times: 3
+        commands:
+            - pressKey: Back
+            - waitForAnimationToEnd:
+                    timeout: 3000
+            - tapOn: "Driving and transport"
+            - extendedWaitUntil:
+                    visible: ".*Add driver and vehicles account.*|.*account information is not working.*"
+                    timeout: 30000
 
-# In-app screen before the browser opens
-- extendedWaitUntil:
-      visible: "Add your driver and vehicles account"
-      timeout: 20000
-- tapOn: "Continue"
+# Card, Driver and vehicles account web pages and the One Login stub
+- runFlow: topics/add-dvla-account.yaml
 
-# Driver and vehicles account web page, then Start now, then the One Login
-# stub page. Android checks these pages differently, see the subflow.
-- runFlow: device-specific/dvla-start-to-one-login-stub.yaml
+# Back in the app after signing in to the stub
+- runFlow:
+        commands:
+            - extendedWaitUntil:
+                    visible: "Driver and vehicles account added|Learning to drive, owning a vehicle|Go back to the driving topic"
+                    timeout: 60000
+
+            # Adding the account can fail now and then. The app then offers to go
+            # back to the topic, and trying again works.
+            - repeat:
+                    while:
+                          visible: "Go back to the driving topic"
+                    times: 2
+                    commands:
+                        - tapOn: "Go back to the driving topic"
+                        - runFlow: topics/add-dvla-account.yaml
+                        - extendedWaitUntil:
+                                visible: "Driver and vehicles account added|Learning to drive, owning a vehicle|Go back to the driving topic"
+                                timeout: 60000
+
+            # The app may show a confirmation first, or go straight to the topic
+            - runFlow:
+                    when:
+                          visible: "Driver and vehicles account added"
+                    commands:
+                        - tapOn: "Continue"
+
+            - extendedWaitUntil:
+                    visible: "Learning to drive, owning a vehicle"
+                    timeout: 30000
+            - assertVisible: "Driving and transport"
+            - assertVisible: "Learning to drive, owning a vehicle"
+
+            # Licence tab: check the licence type is shown (Full, Provisional or
+            # another type) and print it in the run output
+            - tapOn: "Licence"
+            - extendedWaitUntil:
+                    visible: "Licence type:? .+"
+                    timeout: 30000
+            - copyTextFrom: "Licence type:? .+"
+            - evalScript: "${console.log('Licence type shown in the app - ' + maestro.copiedText.replace(/Licence type:?/, '').trim())}"
+            - assertVisible:
+                    text: "Licence type:? .+"
+                    label: "Licence type shown - ${maestro.copiedText.replace(/Licence type:?/, '').trim()}"
