@@ -35,7 +35,7 @@ tags:
 
 # Submit the search (the button text may vary)
 - tapOn:
-      text: "Search|Check|Find"
+      text: "Submit|Search"
       waitToSettleTimeoutMs: 10000
 
 # Assert the vehicle details are displayed
