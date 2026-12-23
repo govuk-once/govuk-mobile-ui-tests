@@ -1,0 +1,7 @@
+# Which files Maestro runs as tests when given the flows/ folder.
+# By default it only picks up files directly in flows/; DVLA tests live in
+# flows/dvla/ (their shared steps are in flows/dvla/subflows/, which is not
+# matched, so they never run as tests on their own).
+flows:
+- "*"
+- "dvla/*"

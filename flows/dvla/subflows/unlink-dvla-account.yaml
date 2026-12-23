@@ -1,0 +1,27 @@
+appId: uk.gov.govuk.dev
+---
+# On Settings > Your accounts with the driver and vehicles account listed:
+# remove it and check the empty state is shown.
+
+# iOS: Edit, then the red minus button next to the account
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+    - tapOn: "Edit"
+    - tapOn: "^Remove$"
+
+# Android: no Edit button, each account has its own Remove button
+- runFlow:
+    when:
+      platform: Android
+    commands:
+    - tapOn: "Remove driver and vehicles account"
+
+- extendedWaitUntil:
+    visible: "Remove driver and vehicles account\\?"
+    timeout: 10000
+- tapOn: "Remove account"
+- extendedWaitUntil:
+    visible: "Accounts you add to the app will appear here"
+    timeout: 30000

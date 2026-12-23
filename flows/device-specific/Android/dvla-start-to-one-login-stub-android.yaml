@@ -7,31 +7,31 @@ appId: uk.gov.govuk.dev
 
 # Chrome may show a notifications prompt on first use — dismiss it
 - tapOn:
-        text: "No thanks"
-        optional: true
-        waitToSettleTimeoutMs: 5000
+          text: "No thanks"
+          optional: true
+          waitToSettleTimeoutMs: 5000
 
 # Driver and vehicles account start page ("Add your Driver and vehicles
 # account to the GOV.UK app")
 - extendedWaitUntil:
-        visible:
-              id: "com.android.chrome:id/url_bar"
-              text: ".*dvla\\.gov\\.uk/govuk-app/before-you-start.*"
-        timeout: 60000
+          visible:
+                  id: "com.android.chrome:id/url_bar"
+                  text: ".*dvla\\.gov\\.uk/govuk-app/before-you-start.*"
+          timeout: 60000
 
 # Start now is a link to /govuk-app/create-token, which redirects to the stub
 - tapOn:
-        id: "com.android.chrome:id/url_bar"
+          id: "com.android.chrome:id/url_bar"
 
 # The keyboard may show its one-off "Try out your stylus" tutorial, which takes
 # the typed text. Close it and focus the address bar again.
 - runFlow:
-        when:
-              visible: "Try out your stylus"
-        commands:
-            - tapOn: "Cancel"
-            - tapOn:
-                    id: "com.android.chrome:id/url_bar"
+          when:
+                  visible: "Try out your stylus"
+          commands:
+                - tapOn: "Cancel"
+                - tapOn:
+                          id: "com.android.chrome:id/url_bar"
 
 - eraseText
 - inputText: "https://customer-account-external-ui-ext.dvla.gov.uk/govuk-app/create-token?locale=en"
@@ -39,16 +39,17 @@ appId: uk.gov.govuk.dev
 
 # One Login stub sign-in page
 - extendedWaitUntil:
-        visible:
-              id: "com.android.chrome:id/url_bar"
-              # stubgeneric or stubidentity, depending on the redirect
-              text: ".*dvla\\.gov\\.uk/govuk-app/auth/stub[a-z]*\\?service=OneLogin.*"
-        timeout: 60000
+          visible:
+                  id: "com.android.chrome:id/url_bar"
+                  # stubgeneric or stubidentity, depending on the redirect
+                  text: ".*dvla\\.gov\\.uk/govuk-app/auth/stub[a-z]*\\?service=OneLogin.*"
+          timeout: 60000
 
 # Fill in the stub. Its fields cannot be found by name (see above), but
 # Customer ID is the first box on the page, so tap it by position. Pressing
 # Enter in a text box submits the form, the same as the Login button.
 - tapOn:
-        point: "50%,38%"
-- inputText: "1d5e097b-e604-47b3-9f10-ba6011d766ae"
+          point: "50%,38%"
+# Test customer, passed in by the test (DVLA_CUSTOMER_ID)
+- inputText: ${DVLA_CUSTOMER_ID}
 - pressKey: Enter

@@ -1,0 +1,44 @@
+appId: uk.gov.govuk.dev
+
+# DVLA linking (critical journey): a signed-in user links their driver and
+# vehicles account from the Driving and transport topic by signing in to the
+# One Login stub as the test customer (1d5e097b-...), ending when the app
+# confirms the account was added.
+
+tags:
+- end-to-end
+- dvla
+- driving-and-transport
+---
+
+# Android: Chrome keeps the Driver and vehicles account sign-in from earlier
+# runs, which skips the One Login stub. Start Chrome fresh so the stub shows,
+# then get past Chrome's welcome screens again so later tests are not blocked.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+    - clearState: com.android.chrome
+    - runFlow: ../setup/android-chrome-first-run.yaml
+
+# Name the app: the Chrome setup above switches the target app to Chrome
+- launchApp:
+    appId: uk.gov.govuk.dev
+    clearState: true
+
+- runFlow: ../auth/sign-in.yaml
+- runFlow: ../onboarding/accept-terms.yaml
+- runFlow: ../onboarding/accept-statistics-sharing.yaml
+- runFlow: ../topics/skip-initial-topics-selection.yaml
+- runFlow: ../onboarding/skip-notifications.yaml
+
+# Start with no account linked (an earlier run may have left one)
+- runFlow: subflows/remove-dvla-account-if-linked.yaml
+
+# Link the account (steps 9 to 20): Driving and transport > Add driver and
+# vehicles account > Start now > One Login stub as the test customer > back in
+# the app, "Driver and vehicles account added" > Continue
+- runFlow:
+    file: subflows/link-dvla-account.yaml
+    env:
+      DVLA_CUSTOMER_ID: "1d5e097b-e604-47b3-9f10-ba6011d766ae"

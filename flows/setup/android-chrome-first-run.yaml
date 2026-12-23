@@ -8,20 +8,27 @@ appId: com.android.chrome
 # Not tagged, so --include-tags runs never pick it up.
 
 - launchApp
+# On a slow emulator the welcome screen can take a while to appear, after the
+# taps below would have given up. Wait for it (or Chrome's normal page when it
+# is already set up) first.
+- extendedWaitUntil:
+      visible: "Accept & continue|Use without an account|Stay signed out|Continue without an account|Search or type URL|Search Google or type URL"
+      timeout: 30000
+      optional: true
 - tapOn:
-    text: "Accept & continue"
-    optional: true
-    waitToSettleTimeoutMs: 5000
+      text: "Accept & continue"
+      optional: true
+      waitToSettleTimeoutMs: 5000
 - tapOn:
-    text: "Use without an account|Stay signed out|Continue without an account"
-    optional: true
-    waitToSettleTimeoutMs: 5000
+      text: "Use without an account|Stay signed out|Continue without an account"
+      optional: true
+      waitToSettleTimeoutMs: 5000
 - tapOn:
-    text: "No thanks"
-    optional: true
-    waitToSettleTimeoutMs: 5000
+      text: "No thanks"
+      optional: true
+      waitToSettleTimeoutMs: 5000
 - tapOn:
-    text: "No thanks"
-    optional: true
-    waitToSettleTimeoutMs: 5000
+      text: "No thanks"
+      optional: true
+      waitToSettleTimeoutMs: 5000
 - stopApp

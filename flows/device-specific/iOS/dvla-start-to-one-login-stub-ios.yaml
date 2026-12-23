@@ -3,65 +3,91 @@ appId: uk.gov.govuk.dev
 # Driver and vehicles account web page, opened in the browser. On a new
 # simulator Safari first shows a one-off tip that covers the page heading.
 - extendedWaitUntil:
-        visible: "Add your Driver and vehicles account to the GOV.UK app|View Bookmarks, Share Menu, and Open Tabs|Reject analytics cookies"
-        timeout: 60000
+          visible: "Add your Driver and vehicles account to the GOV.UK app|View Bookmarks, Share Menu, and Open Tabs|Reject analytics cookies"
+          timeout: 60000
 
 # Close Safari's tip if it is showing
 - runFlow:
-        when:
-              visible: "View Bookmarks, Share Menu, and Open Tabs"
-        commands:
-            - tapOn: "Close"
+          when:
+                  visible: "View Bookmarks, Share Menu, and Open Tabs"
+          commands:
+                - tapOn: "Close"
 
 # The cookie banner can cover the page, so close it if it is showing
 - tapOn:
-        text: "Reject analytics cookies"
-        optional: true
+          text: "Reject analytics cookies"
+          optional: true
 
 - extendedWaitUntil:
-        visible: "Add your Driver and vehicles account to the GOV.UK app"
-        timeout: 20000
+          visible: "Add your Driver and vehicles account to the GOV.UK app"
+          timeout: 20000
+
+# Safari keeps the driver and vehicles account sign-in from earlier tests, and
+# Start now would then link that earlier customer without showing the stub.
+# If the page shows "Sign out", sign out, go back to the app (the "GOV.UK"
+# link at the top left of the status bar) and press Continue again.
+- runFlow:
+          when:
+                  visible: "Sign out"
+          commands:
+                - tapOn: "Sign out"
+                - extendedWaitUntil:
+                          visible: "You have been signed out"
+                          timeout: 30000
+                # Two "Return to GOV.UK" elements: the status bar link back to the
+                # app (above the page) and a button on the page to gov.uk
+                - tapOn:
+                          text: "Return to GOV.UK"
+                          above: ".*You have been signed out.*"
+                - extendedWaitUntil:
+                          visible: "Add your driver and vehicles account"
+                          timeout: 20000
+                - tapOn: "Continue"
+                - extendedWaitUntil:
+                          visible: "Add your Driver and vehicles account to the GOV.UK app"
+                          timeout: 60000
 
 - scrollUntilVisible:
-        element:
-              text: "Start now"
-        centerElement: true
+          element:
+                  text: "Start now"
+          centerElement: true
 - tapOn:
-        text: "Start now"
-        waitToSettleTimeoutMs: 10000
+          text: "Start now"
+          waitToSettleTimeoutMs: 10000
 
 # If Safari is still signed in to the driver and vehicles account from an
 # earlier run, it skips the stub and goes straight back to the app.
 - extendedWaitUntil:
-        visible: "One Login Stub|Open in “GOV.UK”\\?"
-        timeout: 60000
+          visible: "One Login Stub|Open in ”GOV.UK”\\?"
+          timeout: 60000
 
 # One Login stub sign-in page: sign in as the test customer. The second
 # "Customer ID" element is the text box (the first is its label).
 - runFlow:
-        when:
-              visible: "One Login Stub"
-        commands:
-            - assertVisible: "DVLA Identity Stub"
-            - assertVisible: "Customer ID"
-            - assertVisible: "Linking ID"
-            - tapOn:
-                    text: "Customer ID"
-                    index: 1
-            - inputText: "1d5e097b-e604-47b3-9f10-ba6011d766ae"
-            - tapOn:
-                    text: "Done"
-                    optional: true
-            - scrollUntilVisible:
-                    element:
-                          text: "Login"
-                    centerElement: true
-            - tapOn: "Login"
+          when:
+                  visible: "One Login Stub"
+          commands:
+                - assertVisible: "DVLA Identity Stub"
+                - assertVisible: "Customer ID"
+                - assertVisible: "Linking ID"
+                - tapOn:
+                          text: "Customer ID"
+                          index: 1
+                # Test customer, passed in by the test (DVLA_CUSTOMER_ID)
+                - inputText: ${DVLA_CUSTOMER_ID}
+                - tapOn:
+                          text: "Done"
+                          optional: true
+                - scrollUntilVisible:
+                          element:
+                                  text: "Login"
+                          centerElement: true
+                - tapOn: "Login"
 
 # Safari asks before going back to the app
 - extendedWaitUntil:
-        visible: "Open in “GOV.UK”\\?|Driver and vehicles account added"
-        timeout: 60000
+          visible: "Open in ”GOV.UK”\\?|Driver and vehicles account added"
+          timeout: 60000
 - tapOn:
-        text: "Open"
-        optional: true
+          text: "Open"
+          optional: true

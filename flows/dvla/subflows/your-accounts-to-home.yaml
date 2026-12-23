@@ -1,0 +1,7 @@
+appId: uk.gov.govuk.dev
+---
+# From Settings > Your accounts back to the Home tab
+
+# Go back to Settings first (the tab bar is hidden on this screen)
+- back
+- tapOn: "Home"
