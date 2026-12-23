@@ -1,0 +1,62 @@
+appId: uk.gov.govuk.dev
+
+# DVLA: retrieve a valid provisional driving licence. Link the driver and
+# vehicles account of a test customer who holds a provisional licence, then
+# check the Licence tab shows "Provisional licence" and a "Valid until" date.
+
+tags:
+- end-to-end
+- dvla
+- driving-and-transport
+---
+
+# Android: start Chrome fresh so the One Login stub shows (see DVLA-LinkingTest)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+    - clearState: com.android.chrome
+    - runFlow: ../setup/android-chrome-first-run.yaml
+
+# Name the app: the Chrome setup above switches the target app to Chrome
+- launchApp:
+    appId: uk.gov.govuk.dev
+    clearState: true
+
+- runFlow: ../auth/sign-in.yaml
+- runFlow: ../onboarding/accept-terms.yaml
+- runFlow: ../onboarding/accept-statistics-sharing.yaml
+- runFlow: ../topics/skip-initial-topics-selection.yaml
+- runFlow: ../onboarding/skip-notifications.yaml
+
+# Start with no account linked (an earlier run may have left one)
+- runFlow: subflows/remove-dvla-account-if-linked.yaml
+
+# Link the account of the customer with a provisional licence
+- runFlow:
+    file: subflows/link-dvla-account.yaml
+    env:
+      DVLA_CUSTOMER_ID: "308b9016-b761-4e96-b1ae-aee62ceb9fd1"
+
+# Back on the topic with the account linked
+- extendedWaitUntil:
+    visible: "Learning to drive, owning a vehicle"
+    timeout: 30000
+- assertVisible: "Driving and transport"
+- assertVisible: "Learning to drive, owning a vehicle"
+
+# Licence tab: provisional licence, valid until a date. The screen reader
+# labels differ by platform (iOS "Licence type: Provisional licence ",
+# "Licence: Valid until 29 August 2035 "; Android has no colons), so match
+# loosely and print the date in the run output.
+- tapOn: "Licence"
+- extendedWaitUntil:
+    visible: ".*Licence type:? .+"
+    timeout: 30000
+- assertVisible: ".*Licence type:? Provisional licence\\s*"
+
+- copyTextFrom: ".*Valid until .+"
+- evalScript: "${console.log('Provisional licence - ' + maestro.copiedText.replace(/.*Valid until/, 'Valid until').trim())}"
+- assertVisible:
+    text: ".*Valid until .+"
+    label: "Provisional licence - ${maestro.copiedText.replace(/.*Valid until/, 'Valid until').trim()}"

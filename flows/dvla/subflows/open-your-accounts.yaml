@@ -1,0 +1,14 @@
+appId: uk.gov.govuk.dev
+---
+# Open Settings > Your accounts and wait for the linked account, or the message
+# shown when no account is linked.
+
+- tapOn: "Settings"
+- scrollUntilVisible:
+    element:
+      text: "Your accounts"
+    centerElement: true
+- tapOn: "Your accounts"
+- extendedWaitUntil:
+    visible: "Driver and vehicles account|Remove driver and vehicles account|Accounts you add to the app will appear here"
+    timeout: 30000

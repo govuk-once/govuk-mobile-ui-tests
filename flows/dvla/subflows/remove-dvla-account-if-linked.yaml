@@ -1,0 +1,12 @@
+appId: uk.gov.govuk.dev
+---
+# The driver and vehicles account stays linked to the One Login account between
+# runs, and a linked account hides the "Add driver and vehicles account" card.
+# Remove it from Settings > Your accounts if it is there, then go back Home.
+
+- runFlow: open-your-accounts.yaml
+- runFlow:
+    when:
+      visible: "Driver and vehicles account|Remove driver and vehicles account"
+    file: unlink-dvla-account.yaml
+- runFlow: your-accounts-to-home.yaml
