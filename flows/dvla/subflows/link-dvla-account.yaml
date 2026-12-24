@@ -1,0 +1,37 @@
+appId: uk.gov.govuk.dev
+---
+# From Home with no account linked: open Driving and transport and add the
+# driver and vehicles account through the One Login stub, signing in as the
+# test customer. Needs DVLA_CUSTOMER_ID (pass it with env: on runFlow).
+# Ends after "Driver and vehicles account added" > Continue (the app sometimes
+# skips that screen and goes straight back to the topic).
+
+- runFlow: open-driving-topic.yaml
+
+# Card, Driver and vehicles account web pages and the One Login stub
+- runFlow: add-dvla-account.yaml
+
+# Back in the app after signing in to the stub
+- extendedWaitUntil:
+    visible: "Driver and vehicles account added|Learning to drive, owning a vehicle|Go back to the driving topic"
+    timeout: 60000
+
+# Adding the account can fail now and then. The app then offers to go back to
+# the topic, and trying again works.
+- repeat:
+    while:
+      visible: "Go back to the driving topic"
+    times: 2
+    commands:
+    - tapOn: "Go back to the driving topic"
+    - runFlow: add-dvla-account.yaml
+    - extendedWaitUntil:
+        visible: "Driver and vehicles account added|Learning to drive, owning a vehicle|Go back to the driving topic"
+        timeout: 60000
+
+# The app may show a confirmation first, or go straight to the topic
+- runFlow:
+    when:
+      visible: "Driver and vehicles account added"
+    commands:
+    - tapOn: "Continue"

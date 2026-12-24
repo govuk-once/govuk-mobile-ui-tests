@@ -1,0 +1,70 @@
+appId: uk.gov.govuk.dev
+
+# DVLA unlinking: link the test customer's driver and vehicles account (same
+# steps and customer ID as DVLA-LinkingTest), then remove it from
+# Settings > Your accounts and check it has gone: the empty state is shown and
+# the Driving and transport topic offers to add the account again.
+
+tags:
+- end-to-end
+- dvla
+- driving-and-transport
+---
+
+# Android: start Chrome fresh so the One Login stub shows (see DVLA-LinkingTest)
+- runFlow:
+    when:
+      platform: Android
+    commands:
+    - clearState: com.android.chrome
+    - runFlow: ../setup/android-chrome-first-run.yaml
+
+# Name the app: the Chrome setup above switches the target app to Chrome
+- launchApp:
+    appId: uk.gov.govuk.dev
+    clearState: true
+
+- runFlow: ../auth/sign-in.yaml
+- runFlow: ../onboarding/accept-terms.yaml
+- runFlow: ../onboarding/accept-statistics-sharing.yaml
+- runFlow: ../topics/skip-initial-topics-selection.yaml
+- runFlow: ../onboarding/skip-notifications.yaml
+
+# Scenario 1: link the account
+- runFlow: subflows/remove-dvla-account-if-linked.yaml
+- runFlow:
+    file: subflows/link-dvla-account.yaml
+    env:
+      DVLA_CUSTOMER_ID: "1d5e097b-e604-47b3-9f10-ba6011d766ae"
+- extendedWaitUntil:
+    visible: "Learning to drive, owning a vehicle"
+    timeout: 30000
+
+# Settings > Your accounts now lists the linked driver and vehicles account
+- runFlow: subflows/open-your-accounts.yaml
+- assertVisible: "Driver and vehicles account|Remove driver and vehicles account"
+- assertNotVisible: "Accounts you add to the app will appear here"
+
+# Remove it: iOS Edit > red minus > "Remove account",
+# Android "Remove driver and vehicles account" > "Remove account"
+- runFlow: subflows/unlink-dvla-account.yaml
+
+# Unlinked: empty state shown and the account is no longer listed
+- assertVisible: "Accounts you add to the app will appear here"
+- assertNotVisible: "Driver and vehicles account|Remove driver and vehicles account"
+
+# The Driving and transport topic offers to add the account again
+# (Home goes back to the topic page it was on; open it only if it is not there)
+- runFlow: subflows/your-accounts-to-home.yaml
+- extendedWaitUntil:
+    visible: "Learning to drive, owning a vehicle|All topics"
+    timeout: 20000
+- runFlow:
+    when:
+      notVisible: "Learning to drive, owning a vehicle"
+    file: subflows/open-driving-topic.yaml
+- extendedWaitUntil:
+    visible: ".*Add driver and vehicles account.*"
+    timeout: 30000
+# The Vehicles and Licence tabs only show while an account is linked
+- assertNotVisible: "Licence"

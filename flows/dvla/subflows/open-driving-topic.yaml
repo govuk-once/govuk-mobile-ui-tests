@@ -1,0 +1,41 @@
+appId: uk.gov.govuk.dev
+---
+# From Home, open the Driving and transport topic and wait for the driver and
+# vehicles account card: "Add driver and vehicles account" when no account is
+# linked, or the error card when the account status cannot be loaded.
+
+# Topics were skipped, so open the page that lists every topic
+- scrollUntilVisible:
+    element:
+      text: "All topics"
+    direction: UP
+    centerElement: true
+- tapOn:
+    text: "All topics"
+    waitToSettleTimeoutMs: 5000
+
+- scrollUntilVisible:
+    element:
+      text: "Driving and transport"
+    centerElement: true
+- tapOn: "Driving and transport"
+
+# The app checks the link status first and shows a loading card meanwhile, so
+# wait for the real card instead of scrolling. After a fresh sign-in the DVLA
+# status API can lag behind, showing the "not working" error card. If that
+# happens, go back and retry.
+- extendedWaitUntil:
+    visible: ".*Add driver and vehicles account.*|.*account information is not working.*"
+    timeout: 30000
+- repeat:
+    while:
+      visible: ".*account information is not working.*"
+    times: 3
+    commands:
+    - pressKey: Back
+    - waitForAnimationToEnd:
+        timeout: 3000
+    - tapOn: "Driving and transport"
+    - extendedWaitUntil:
+        visible: ".*Add driver and vehicles account.*|.*account information is not working.*"
+        timeout: 30000

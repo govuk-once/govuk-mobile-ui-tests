@@ -2,7 +2,7 @@ appId: uk.gov.govuk.dev
 ---
 # From the Driving and transport topic: tap the "Add driver and vehicles
 # account" card, continue to the Driver and vehicles account web pages and the
-# One Login stub (on iOS it also signs in to the stub).
+# One Login stub, and sign in to the stub as the test customer.
 
 - extendedWaitUntil:
     visible: ".*Add driver and vehicles account.*"
@@ -20,4 +20,4 @@ appId: uk.gov.govuk.dev
 
 # Driver and vehicles account web page, then Start now, then the One Login
 # stub page. Android checks these pages differently, see the subflow.
-- runFlow: ../device-specific/dvla-start-to-one-login-stub.yaml
+- runFlow: ../../device-specific/dvla-start-to-one-login-stub.yaml
