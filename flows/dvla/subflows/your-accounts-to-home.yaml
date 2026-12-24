@@ -3,12 +3,12 @@ appId: uk.gov.govuk.dev
 # From Settings > Your accounts back to the Home tab
 
 # Go back to Settings first (the tab bar is hidden on this screen).
-# The back button's accessibility label is "Back" (the chevron has no visible text).
+# "back" only works on Android; on iOS tap the back button, labelled "Settings".
 - runFlow:
     when:
       platform: iOS
     commands:
-    - tapOn: "Back"
+    - tapOn: "Settings"
 - runFlow:
     when:
       platform: Android

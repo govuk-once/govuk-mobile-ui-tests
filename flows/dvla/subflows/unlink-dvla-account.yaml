@@ -2,26 +2,55 @@ appId: uk.gov.govuk.dev
 ---
 # On Settings > Your accounts with the driver and vehicles account listed:
 # remove it and check the empty state is shown.
+#
+# The driver and vehicles test service sometimes fails to remove the account
+# and the app shows "There's a problem ... Try again later". Go back to Your
+# accounts and try again (up to 3 attempts).
 
-# iOS: Edit, then the red minus button next to the account
-- runFlow:
-    when:
-      platform: iOS
+- repeat:
+    while:
+      notVisible: "Accounts you add to the app will appear here"
+    times: 3
     commands:
-    - tapOn: "Edit"
-    - tapOn: "^Remove$"
+    # Previous attempt failed: back to Your accounts
+    - runFlow:
+        when:
+          visible: "There.s a problem"
+        commands:
+        - tapOn: "Go back to your accounts"
+        - extendedWaitUntil:
+            visible: "Driver and vehicles account|Remove driver and vehicles account|Accounts you add to the app will appear here"
+            timeout: 30000
 
-# Android: no Edit button, each account has its own Remove button
-- runFlow:
-    when:
-      platform: Android
-    commands:
-    - tapOn: "Remove driver and vehicles account"
+    - runFlow:
+        when:
+          visible: "Driver and vehicles account|Remove driver and vehicles account"
+        commands:
+        # iOS: Edit, then the red minus button next to the account.
+        # After a failed attempt the list can still be in edit mode, so
+        # Edit may not be there.
+        - runFlow:
+            when:
+              platform: iOS
+            commands:
+            - tapOn:
+                text: "Edit"
+                optional: true
+            - tapOn: "^Remove$"
 
-- extendedWaitUntil:
-    visible: "Remove driver and vehicles account\\?"
-    timeout: 10000
-- tapOn: "Remove account"
-- extendedWaitUntil:
-    visible: "Accounts you add to the app will appear here"
-    timeout: 30000
+        # Android: no Edit button, each account has its own Remove button
+        - runFlow:
+            when:
+              platform: Android
+            commands:
+            - tapOn: "Remove driver and vehicles account"
+
+        - extendedWaitUntil:
+            visible: "Remove driver and vehicles account\\?"
+            timeout: 10000
+        - tapOn: "Remove account"
+        - extendedWaitUntil:
+            visible: "Accounts you add to the app will appear here|There.s a problem"
+            timeout: 30000
+
+- assertVisible: "Accounts you add to the app will appear here"

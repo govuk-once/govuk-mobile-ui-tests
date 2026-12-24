@@ -78,9 +78,11 @@ appId: uk.gov.govuk.dev
                 - tapOn:
                           text: "Done"
                           optional: true
-                # Newer iOS shows an unlabelled tick instead of "Done", so close
-                # the keyboard as well, or it hides the Login button
-                - hideKeyboard:
+                # Newer iOS shows an unlabelled tick instead of "Done", and the
+                # keyboard then hides the Login button. Tap plain page text to
+                # close it (hideKeyboard can open the "Error to simulate" picker).
+                - tapOn:
+                          text: "Identifiers"
                           optional: true
                 - scrollUntilVisible:
                           element:
