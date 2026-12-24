@@ -17,7 +17,7 @@ appId: uk.gov.govuk.dev
     commands:
     - extendedWaitUntil:
         visible: "Terms and conditions|Share statistics|Select relevant topics|Allow notifications\\?|Your topics"
-        timeout: 60000
+        timeout: 90000
 
 - runFlow:
     when:

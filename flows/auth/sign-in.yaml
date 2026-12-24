@@ -106,6 +106,9 @@ appId: uk.gov.govuk.dev
               waitToSettleTimeoutMs: 10000
         - inputText: ${GOVUK_PASSWORD}
         - runFlow: close-keyboard.yaml
+        # Newer iOS can offer to save the password as soon as the keyboard
+        # closes, covering the Continue button. Close it first if showing.
+        - runFlow: dismiss-save-password-ios.yaml
         - tapOn: "Continue"
 
         # Chrome on Android may offer to save the password. Close it with Back only if
@@ -129,7 +132,8 @@ appId: uk.gov.govuk.dev
         # dialog or the security code page, and dismiss the dialog if it appeared.
         - extendedWaitUntil:
               visible: "Save Password\\?|Enter the 6 digit security code shown in your authenticator app"
-              timeout: 20000
+              # Staging can be slow here too (seen on iPhone 17 Pro)
+              timeout: 60000
 
         - runFlow: dismiss-save-password-ios.yaml
 
