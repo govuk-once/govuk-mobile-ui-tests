@@ -2,6 +2,16 @@ appId: uk.gov.govuk.dev
 ---
 # From Settings > Your accounts back to the Home tab
 
-# Go back to Settings first (the tab bar is hidden on this screen)
-- back
+# Go back to Settings first (the tab bar is hidden on this screen).
+# "back" only works on Android; on iOS tap the back button, labelled "Settings".
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+    - tapOn: "Settings"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+    - back
 - tapOn: "Home"

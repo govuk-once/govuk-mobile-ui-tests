@@ -58,7 +58,7 @@ appId: uk.gov.govuk.dev
 # If Safari is still signed in to the driver and vehicles account from an
 # earlier run, it skips the stub and goes straight back to the app.
 - extendedWaitUntil:
-          visible: "One Login Stub|Open in ”GOV.UK”\\?"
+          visible: "One Login Stub|Open in .GOV\\.UK.\\?"
           timeout: 60000
 
 # One Login stub sign-in page: sign in as the test customer. The second
@@ -78,6 +78,12 @@ appId: uk.gov.govuk.dev
                 - tapOn:
                           text: "Done"
                           optional: true
+                # Newer iOS shows an unlabelled tick instead of "Done", and the
+                # keyboard then hides the Login button. Tap plain page text to
+                # close it (hideKeyboard can open the "Error to simulate" picker).
+                - tapOn:
+                          text: "Identifiers"
+                          optional: true
                 - scrollUntilVisible:
                           element:
                                   text: "Login"
@@ -86,7 +92,7 @@ appId: uk.gov.govuk.dev
 
 # Safari asks before going back to the app
 - extendedWaitUntil:
-          visible: "Open in ”GOV.UK”\\?|Driver and vehicles account added"
+          visible: "Open in .GOV\\.UK.\\?|Driver and vehicles account added"
           timeout: 60000
 - tapOn:
           text: "Open"
