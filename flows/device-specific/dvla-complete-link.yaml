@@ -1,0 +1,19 @@
+appId: uk.gov.govuk.dev
+---
+# On the One Login stub page, enter the Customer ID and complete the DVLA
+# account link. Dispatches to the platform-specific implementation.
+# Requires DVLA_CUSTOMER_ID env var.
+
+- runFlow:
+      when:
+          platform: iOS
+      file: iOS/dvla-complete-link-ios.yaml
+      env:
+          DVLA_CUSTOMER_ID: ${DVLA_CUSTOMER_ID}
+
+- runFlow:
+      when:
+          platform: Android
+      file: Android/dvla-complete-link-android.yaml
+      env:
+          DVLA_CUSTOMER_ID: ${DVLA_CUSTOMER_ID}

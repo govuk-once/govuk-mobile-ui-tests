@@ -1,0 +1,47 @@
+appId: uk.gov.govuk.dev
+
+# Scenario 3 — Check a vehicle (without linking an account)
+# A signed-in user navigates to the Driving topic, searches for a vehicle by
+# number plate, and confirms the vehicle details are displayed.
+
+tags:
+  - driving-tests
+---
+
+- launchApp:
+      clearState: true
+
+- runFlow: ../auth/sign-in.yaml
+- runFlow: ../onboarding/accept-terms.yaml
+- runFlow: ../onboarding/accept-statistics-sharing.yaml
+- runFlow: ../topics/skip-initial-topics-selection.yaml
+- runFlow: ../onboarding/skip-notifications.yaml
+
+- runFlow: navigate-to-driving-topic.yaml
+
+- scrollUntilVisible:
+      element:
+          text: "Search for a vehicle"
+      centerElement: true
+- tapOn:
+      text: "Search for a vehicle"
+      waitToSettleTimeoutMs: 5000
+
+# Enter the number plate
+- tapOn:
+      text: ".*number plate.*|.*registration.*"
+      waitToSettleTimeoutMs: 3000
+- inputText: "VEZ6521"
+
+# Submit the search (the button text may vary)
+- tapOn:
+      text: "Submit|Search"
+      waitToSettleTimeoutMs: 10000
+
+# Assert the vehicle details are displayed
+- extendedWaitUntil:
+      visible: ".*Volskwagen.*|.*Volkswagen.*"
+      timeout: 20000
+- assertVisible: ".*2007.*"
+- assertVisible: ".*Diesel.*"
+- assertVisible: ".*Blue.*"
